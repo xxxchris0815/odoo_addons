@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zen_payment_draft_wizard_user,zen.payment.draft.wizard account user,model_zen_payment_draft_wizard,account.group_account_invoice,1,1,1,1
+access_zen_payment_draft_wizard_manager,zen.payment.draft.wizard account manager,model_zen_payment_draft_wizard,account.group_account_manager,1,1,1,1
+access_zen_payment_account_option_user,zen.payment.account.option account user,model_zen_payment_account_option,account.group_account_invoice,1,1,1,1
+access_zen_payment_account_option_manager,zen.payment.account.option account manager,model_zen_payment_account_option,account.group_account_manager,1,1,1,1
+access_zen_payment_charge_option_user,zen.payment.charge.option account user,model_zen_payment_charge_option,account.group_account_invoice,1,1,1,1
+access_zen_payment_charge_option_manager,zen.payment.charge.option account manager,model_zen_payment_charge_option,account.group_account_manager,1,1,1,1
