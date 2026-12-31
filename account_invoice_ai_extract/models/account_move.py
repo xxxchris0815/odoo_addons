@@ -13,7 +13,7 @@ from markupsafe import Markup, escape
 from PIL import Image
 
 from odoo import Command, api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -187,6 +187,12 @@ class AccountMove(models.Model):
             limit=limit,
         )
         for move in pending:
+            self.env.cr.execute(
+                "SELECT id FROM account_move WHERE id = %s AND ai_extract_state = 'pending' AND state = 'draft' FOR UPDATE SKIP LOCKED",
+                (move.id,),
+            )
+            if not self.env.cr.fetchone():
+                continue
             try:
                 move._ai_extract_single(manual=False)
                 self.env.cr.commit()
@@ -562,12 +568,12 @@ class AccountMove(models.Model):
                             break
 
         if matched:
-            return matched, False, match_by
+            return matched, False, match_by, None
 
         ICP = self.env['ir.config_parameter'].sudo()
         auto_create = str(ICP.get_param('account_invoice_ai_extract.auto_create_partner', 'True')).lower() in ('1', 'true', 'yes')
         if not auto_create or not name:
-            return Partner, False, None
+            return Partner, False, None, None
 
         country = self.env['res.country']
         cc = (vendor.get('country_code') or '').strip().upper()
@@ -585,16 +591,25 @@ class AccountMove(models.Model):
             'city': (vendor.get('city') or '').strip() or False,
             'country_id': country.id or False,
         }
-        new_partner = Partner.create(vals)
+        vat_warning = None
+        try:
+            with self.env.cr.savepoint():
+                new_partner = Partner.create(vals)
+        except ValidationError as exc:
+            _logger.warning("Partner VAT validation failed for %s (%s): %s — retrying without VAT", name, norm_vat, exc)
+            vals_no_vat = dict(vals, vat=False)
+            new_partner = Partner.create(vals_no_vat)
+            vat_warning = f'USt-IdNr. „{norm_vat}“ konnte von Odoo nicht validiert werden und wurde nicht gespeichert — bitte prüfen.'
         if iban and len(iban) >= 12:
             try:
-                self.env['res.partner.bank'].sudo().create({
-                    'acc_number': iban,
-                    'partner_id': new_partner.id,
-                })
+                with self.env.cr.savepoint():
+                    self.env['res.partner.bank'].sudo().create({
+                        'acc_number': iban,
+                        'partner_id': new_partner.id,
+                    })
             except Exception as exc:
                 _logger.warning("Could not create bank account %s for partner %s: %s", iban, new_partner.id, exc)
-        return new_partner, True, 'Neu angelegt'
+        return new_partner, True, ('Neu angelegt' if not vat_warning else 'Neu angelegt (ohne USt-IdNr.)'), vat_warning
 
     def _ai_default_expense_account(self, partner):
         self.ensure_one()
@@ -674,7 +689,9 @@ class AccountMove(models.Model):
             warnings.append('Hinweis: Dokument wirkt wie eine Gutschrift/Stornorechnung — bitte Belegart prüfen.')
 
         vendor = data.get('vendor') or {}
-        partner, partner_created, match_by = self._ai_find_or_create_partner(vendor)
+        partner, partner_created, match_by, vat_warning = self._ai_find_or_create_partner(vendor)
+        if vat_warning:
+            warnings.append(vat_warning)
         if partner_created:
             warnings.append(f'Neuer Lieferant „{partner.name}“ wurde automatisch angelegt — bitte Stammdaten prüfen.')
         elif not partner:
