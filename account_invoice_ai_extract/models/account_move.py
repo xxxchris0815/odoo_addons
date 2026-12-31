@@ -118,6 +118,26 @@ class AccountMove(models.Model):
             return size >= 20000
         return True
 
+
+    @api.model
+    def _routing_check_route(self, message, message_dict, route, raise_exception=True):
+        """Allow attachment-less incoming vendor bill emails so AI can extract invoices from the email body."""
+        if (
+            route
+            and route[0] == 'account.move'
+            and isinstance(route[2], dict)
+            and route[2].get('move_type') in ('in_invoice', 'in_refund')
+            and len(message_dict.get('attachments') or []) < 1
+        ):
+            ICP = self.env['ir.config_parameter'].sudo()
+            enabled = str(ICP.get_param('account_invoice_ai_extract.enabled', 'True')).lower() in ('1', 'true', 'yes')
+            body_txt = self._ai_html_to_text(message_dict.get('body') or '')
+            if enabled and len(body_txt) >= 20:
+                return self.env['mail.thread']._routing_check_route(
+                    message, message_dict, route, raise_exception=raise_exception
+                )
+        return super()._routing_check_route(message, message_dict, route, raise_exception=raise_exception)
+
     def _should_attach_to_record(self, attachment):
         """Allow invoice images (filtering out logos/signatures) and Word/PDF even as octet-stream."""
         if not attachment or attachment.res_field:
