@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_jeeves_payment_wizard_form" model="ir.ui.view">
+        <field name="name">jeeves.payment.wizard.form</field>
+        <field name="model">jeeves.payment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mit Jeeves bezahlen">
+                <div class="alert alert-danger" role="alert" invisible="not precheck_error">
+                    <field name="precheck_error" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not policy_warning">
+                    <field name="policy_warning" nolabel="1" readonly="1"/>
+                </div>
+                <group>
+                    <group string="Rechnung &amp; Empfänger">
+                        <field name="move_id"/>
+                        <field name="partner_id"/>
+                        <field name="bill_iban"/>
+                        <field name="jeeves_beneficiary_id"/>
+                        <field name="jeeves_payment_method_id"/>
+                        <field name="jeeves_account_masked"/>
+                    </group>
+                    <group string="Zahlungsdetails">
+                        <field name="funding_option_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="funding_currency" invisible="1"/>
+                        <field name="needs_fx_quote" invisible="1"/>
+                        <field name="vendor_missing" invisible="1"/>
+                        <field name="can_confirm" invisible="1"/>
+                        <field name="amount"/>
+                        <field name="reference"/>
+                        <field name="purpose_code"/>
+                        <field name="attach_pdf"/>
+                    </group>
+                </group>
+                <group string="Wechselkurs (FX-Quote)" invisible="not needs_fx_quote">
+                    <group>
+                        <field name="quote_id"/>
+                        <field name="quote_rate"/>
+                        <field name="quote_expires_at"/>
+                    </group>
+                    <group>
+                        <field name="quote_source_amount"/>
+                        <field name="quote_destination_amount"/>
+                    </group>
+                    <div colspan="2">
+                        <button
+                            name="action_request_quote"
+                            type="object"
+                            string="Wechselkurs anfragen"
+                            class="btn-secondary"
+                        />
+                    </div>
+                </group>
+                <footer>
+                    <button
+                        name="action_sync_vendor"
+                        type="object"
+                        string="Lieferant in Jeeves prüfen / anlegen"
+                        class="btn-primary"
+                        invisible="not vendor_missing"
+                    />
+                    <button
+                        name="action_confirm_payment"
+                        type="object"
+                        string="Zahlung in Jeeves erstellen"
+                        class="btn-primary"
+                        invisible="not can_confirm"
+                    />
+                    <button string="Abbrechen" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

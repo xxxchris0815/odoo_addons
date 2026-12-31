@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_jeeves_payment_wizard_account_user,jeeves.payment.wizard account user,model_jeeves_payment_wizard,account.group_account_invoice,1,1,1,1
+access_jeeves_payment_wizard_account_manager,jeeves.payment.wizard account manager,model_jeeves_payment_wizard,account.group_account_manager,1,1,1,1
+access_jeeves_payment_funding_option_account_user,jeeves.payment.funding.option account user,model_jeeves_payment_funding_option,account.group_account_invoice,1,1,1,1
+access_jeeves_payment_funding_option_account_manager,jeeves.payment.funding.option account manager,model_jeeves_payment_funding_option,account.group_account_manager,1,1,1,1
