@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_partner_form_zen_payment" model="ir.ui.view">
+        <field name="name">res.partner.form.zen.payment</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='accounting']" position="inside">
+                <group string="ZEN.COM Zahlungen" name="zen_payment_receiver">
+                    <group>
+                        <field name="zen_receiver_status" widget="badge"
+                            decoration-success="zen_receiver_status == 'ok'"
+                            decoration-danger="zen_receiver_status == 'incomplete'"
+                            decoration-muted="zen_receiver_status == 'unchecked'"/>
+                        <field name="zen_receiver_checked_at"/>
+                    </group>
+                    <group>
+                        <field name="zen_receiver_note"/>
+                    </group>
+                    <div>
+                        <button
+                            name="action_zen_check_receiver"
+                            type="object"
+                            string="ZEN-Daten prüfen"
+                            class="btn-secondary"
+                            groups="account.group_account_invoice"
+                        />
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

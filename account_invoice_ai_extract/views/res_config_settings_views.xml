@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ai_extract" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ai.extract</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='account_vendor_bills']" position="after">
+                <block title="KI-Rechnungsauslesung" id="account_invoice_ai_extract_settings">
+                    <setting string="Automatische KI-Auslesung"
+                             help="Liest eingehende Rechnungen aus dem E-Mail-Postfach automatisch per KI aus und befüllt Entwürfe (ohne zu buchen).">
+                        <field name="ai_invoice_extract_enabled"/>
+                    </setting>
+                    <setting string="Neue Lieferanten anlegen"
+                             help="Legt unbekannte Lieferanten automatisch an und markiert sie zur Prüfung im Chatter.">
+                        <field name="ai_invoice_extract_auto_create_partner"/>
+                    </setting>
+                    <setting string="n8n KI-Webhook"
+                             help="Endpunkt und Shared-Secret-Token für den n8n-Gemini-Workflow.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="ai_invoice_extract_webhook_url" class="col-lg-3 o_light_label"/>
+                                <field name="ai_invoice_extract_webhook_url" placeholder="https://automation.orgasmic.live/webhook/..."/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="ai_invoice_extract_webhook_token" class="col-lg-3 o_light_label"/>
+                                <field name="ai_invoice_extract_webhook_token" password="True"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

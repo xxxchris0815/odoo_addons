@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_zen_payment_draft_wizard_form" model="ir.ui.view">
+        <field name="name">zen.payment.draft.wizard.form</field>
+        <field name="model">zen.payment.draft.wizard</field>
+        <field name="arch" type="xml">
+            <form string="ZEN-Zahlungsentwurf erstellen">
+                <div class="alert alert-info" role="alert">
+                    Es wird nur ein Zahlungsentwurf in ZEN angelegt. Das Geld wird erst gesendet,
+                    wenn jemand den Entwurf in my.zen.com unter „Überweisungen zur Freigabe“ freigibt.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not precheck_error">
+                    <field name="precheck_error" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not warning">
+                    <field name="warning" nolabel="1" readonly="1"/>
+                </div>
+                <group>
+                    <group string="Rechnung &amp; Empfänger">
+                        <field name="move_id"/>
+                        <field name="partner_id"/>
+                        <field name="receiver_name"/>
+                        <field name="receiver_type"/>
+                        <field name="receiver_account"/>
+                        <field name="receiver_bic"/>
+                        <field name="receiver_route"/>
+                    </group>
+                    <group string="Zahlungsdetails">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="can_confirm" invisible="1"/>
+                        <field name="account_option_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="amount"/>
+                        <field name="reference"/>
+                        <field name="charge_option_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="external_id"/>
+                    </group>
+                </group>
+                <group string="Vorberechnung">
+                    <field name="precalc_summary" nolabel="1"/>
+                    <div>
+                        <button name="action_recalculate" type="object" string="Neu berechnen" class="btn-secondary"/>
+                    </div>
+                </group>
+                <footer>
+                    <button
+                        name="action_create_draft"
+                        type="object"
+                        string="Entwurf in ZEN erstellen"
+                        class="btn-primary"
+                        invisible="not can_confirm"
+                    />
+                    <button string="Abbrechen" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
