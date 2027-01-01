@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_partner_form_jeeves_payment" model="ir.ui.view">
+        <field name="name">res.partner.form.jeeves.payment</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_jeeves_sync_or_create_beneficiary"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-paper-plane"
+                    help="Lieferant in Jeeves Payments API prüfen oder anlegen"
+                >
+                    <div class="o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="jeeves_beneficiary_status" widget="badge"
+                                decoration-success="jeeves_beneficiary_status == 'linked'"
+                                decoration-warning="jeeves_beneficiary_status == 'iban_mismatch'"
+                                decoration-muted="jeeves_beneficiary_status == 'not_linked'"
+                            />
+                        </span>
+                        <span class="o_stat_text">Jeeves Empfänger</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='accounting']" position="inside">
+                <group string="Jeeves Payments API" name="jeeves_payment_beneficiary">
+                    <group>
+                        <field name="jeeves_beneficiary_status" readonly="1"/>
+                        <field name="jeeves_beneficiary_id" readonly="1"/>
+                        <field name="jeeves_beneficiary_name" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="jeeves_payment_method_id" readonly="1"/>
+                        <field name="jeeves_payment_method_type" readonly="1"/>
+                        <field name="jeeves_payment_method_iban_last4" readonly="1"/>
+                        <field name="jeeves_beneficiary_synced_at" readonly="1"/>
+                    </group>
+                    <div>
+                        <button
+                            name="action_jeeves_sync_or_create_beneficiary"
+                            type="object"
+                            string="In Jeeves anlegen"
+                            class="btn-primary"
+                            invisible="jeeves_beneficiary_id"
+                        />
+                        <button
+                            name="action_jeeves_sync_or_create_beneficiary"
+                            type="object"
+                            string="In Jeeves prüfen / aktualisieren"
+                            class="btn-secondary"
+                            invisible="not jeeves_beneficiary_id"
+                        />
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

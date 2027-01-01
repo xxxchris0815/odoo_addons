@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_move_form_jeeves_payment" model="ir.ui.view">
+        <field name="name">account.move.form.jeeves.payment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_open_jeeves_payment_wizard"
+                    type="object"
+                    string="Mit Jeeves bezahlen"
+                    class="btn-primary"
+                    groups="account.group_account_invoice"
+                    invisible="move_type != 'in_invoice' or state != 'posted' or payment_state in ('paid', 'in_payment', 'reversed') or jeeves_payment_status in ('accepted', 'in-review', 'scheduled', 'in-progress', 'completed')"
+                />
+                <button
+                    name="action_jeeves_refresh_payment_status"
+                    type="object"
+                    string="Jeeves-Status prüfen"
+                    class="btn-secondary"
+                    groups="account.group_account_invoice"
+                    invisible="move_type != 'in_invoice' or not jeeves_payment_id"
+                />
+                <button
+                    name="action_jeeves_cancel_payment"
+                    type="object"
+                    string="Jeeves-Zahlung stornieren"
+                    class="btn-secondary"
+                    groups="account.group_account_invoice"
+                    confirm="Soll diese Jeeves-Zahlung wirklich storniert werden?"
+                    invisible="move_type != 'in_invoice' or not jeeves_payment_id or jeeves_payment_status not in ('in-review', 'scheduled')"
+                />
+            </xpath>
+            <xpath expr="//page[@name='other_info']" position="inside">
+                <group string="Jeeves-Zahlung" name="jeeves_payment_info" invisible="move_type != 'in_invoice'">
+                    <group>
+                        <field name="jeeves_payment_id"/>
+                        <field name="jeeves_payment_status" widget="badge"
+                            decoration-success="jeeves_payment_status == 'completed'"
+                            decoration-warning="jeeves_payment_status in ('in-review', 'scheduled', 'in-progress', 'accepted')"
+                            decoration-danger="jeeves_payment_status in ('failed', 'rejected', 'canceled')"
+                        />
+                        <field name="jeeves_odoo_payment_id"/>
+                        <field name="jeeves_payment_receipt_id"/>
+                    </group>
+                    <group>
+                        <field name="jeeves_payment_funding_account_id"/>
+                        <field name="jeeves_payment_funding_currency"/>
+                        <field name="jeeves_payment_quote_id"/>
+                        <field name="jeeves_payment_created_at"/>
+                        <field name="jeeves_payment_synced_at"/>
+                    </group>
+                    <field name="jeeves_payment_error" invisible="not jeeves_payment_error" colspan="2"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
