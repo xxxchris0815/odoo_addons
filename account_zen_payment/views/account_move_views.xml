@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_move_form_zen_payment" model="ir.ui.view">
+        <field name="name">account.move.form.zen.payment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_open_zen_draft_wizard"
+                    type="object"
+                    string="ZEN-Zahlungsentwurf erstellen"
+                    class="btn-secondary"
+                    groups="account.group_account_invoice"
+                    invisible="move_type != 'in_invoice' or state != 'posted' or payment_state in ('paid', 'in_payment', 'reversed') or zen_status in ('draft', 'in_progress', 'settled')"
+                />
+                <button
+                    name="action_zen_refresh_status"
+                    type="object"
+                    string="ZEN-Status prüfen"
+                    class="btn-secondary"
+                    groups="account.group_account_invoice"
+                    invisible="move_type != 'in_invoice' or not zen_draft_id"
+                />
+                <button
+                    name="action_zen_delete_draft"
+                    type="object"
+                    string="ZEN-Entwurf löschen"
+                    class="btn-secondary"
+                    groups="account.group_account_invoice"
+                    confirm="Soll dieser ZEN-Zahlungsentwurf wirklich gelöscht werden?"
+                    invisible="move_type != 'in_invoice' or not zen_draft_id or zen_status != 'draft'"
+                />
+            </xpath>
+            <xpath expr="//page[@name='other_info']" position="inside">
+                <group string="ZEN-Zahlungsentwurf" name="zen_payment_info" invisible="move_type != 'in_invoice' or not zen_draft_id">
+                    <group>
+                        <field name="zen_draft_id"/>
+                        <field name="zen_external_id"/>
+                        <field name="zen_status" widget="badge"
+                            decoration-success="zen_status == 'settled'"
+                            decoration-warning="zen_status in ('draft', 'in_progress')"
+                            decoration-danger="zen_status in ('rejected', 'error')"
+                            decoration-muted="zen_status == 'deleted'"/>
+                        <field name="zen_odoo_payment_id"/>
+                        <field name="zen_statement_line_id"/>
+                    </group>
+                    <group>
+                        <field name="zen_account_label"/>
+                        <field name="zen_amount"/>
+                        <field name="zen_channel"/>
+                        <field name="zen_charge_type"/>
+                        <field name="zen_fee"/>
+                        <field name="zen_title"/>
+                        <field name="zen_created_at"/>
+                        <field name="zen_synced_at"/>
+                    </group>
+                    <field name="zen_error" invisible="not zen_error" colspan="2"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
